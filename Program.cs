@@ -14,13 +14,14 @@ builder.Services.AddScoped<RentalService>();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 options.UseSqlServer(
 builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<IMovieService, MovieService>();
 //repo
 builder.Services.AddScoped<IGenericRepository<Genre>, GenericRepository<Genre, ApplicationDbContext>>();
 builder.Services.AddScoped<IGenericRepository<Customer>, GenericRepository<Customer, RentalDbContext>>();
 builder.Services.AddScoped<IGenericRepository<MembershipType>, GenericRepository<MembershipType, RentalDbContext>>();
 builder.Services.AddScoped<IGenericRepository<Rental>, GenericRepository<Rental, RentalDbContext>>();
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
-builder.Services.AddScoped<IGenericRepository<Movie>, GenericRepository<Movie, ApplicationDbContext>>();
+builder.Services.AddScoped<IGenericRepository<Movie>>(sp => sp.GetRequiredService<IMovieRepository>());
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 //mongodb
 builder.Services.Configure<MongoDbSettings>(

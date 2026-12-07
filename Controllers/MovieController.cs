@@ -25,10 +25,10 @@ namespace DotnetTP.Controllers
             _movieRepo = movieRepo;
         }
         [HttpGet]
-        public async Task<IActionResult> Test()
+        public async Task<IActionResult> Test([FromServices] IMovieRepository repo)
         {
-            var movies = await _movieRepo.GetAllAsync();
-            return Ok(movies);
+            var movies = await repo.GetAvailableAsync();
+            return Content(string.Join("\n", movies.Select(m => $"{m.Name} - {m.Genre?.Name}")));
         }
         public IActionResult Index()
         {
@@ -37,6 +37,19 @@ namespace DotnetTP.Controllers
                 .ToList();
 
             return View(movies);
+        }
+        public async Task<IActionResult> TestService([FromServices] IMovieService svc, int genreId = 8)
+        {
+            var byName  = await svc.GetByGenreNameAsync("Science-fiction");
+            var ordered = await svc.GetAllOrderedAsync();
+            var byId    = await svc.GetByGenreIdAsync(genreId);
+            var paged   = await svc.GetAvailableByGenreAsync(genreId, null, 1, 5);
+            var early   = await svc.GetAvailableByGenreTooEarlyAsync(genreId, 5);
+
+            return Content(
+                $"1. by name: {byName.Count}\n2. ordered: {string.Join(", ", ordered.Select(m => m.Name))}\n" +
+                $"3. by id: {byId.Count}\n4. paged: {paged.Items.Count} / total {paged.TotalCount} / pages {paged.TotalPages}\n" +
+                $"too early: {early.Count}");
         }
         public async Task<IActionResult> Edit(int id)
         {
