@@ -1,0 +1,17 @@
+﻿@model IEnumerable<DotnetTP.Models.Movie>
+
+<h2>Liste des films</h2>
+
+<a asp-action="Create">Ajouter un film</a>
+
+@foreach (var item in Model)
+{
+    <div>
+        <h3>@item.Name</h3>
+        <p>Genre : @item.Genre?.Name</p>
+
+        <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+    </div>
+}

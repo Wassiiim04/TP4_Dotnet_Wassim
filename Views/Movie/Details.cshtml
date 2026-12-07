@@ -1,0 +1,133 @@
+﻿@model DotnetTP.ViewModels.MovieDetailsViewModel
+
+<h1>@Model.Movie.Name</h1>
+
+<p>Genre: @Model.Movie.Genre?.Name</p>
+
+<p>
+    Available:
+    @(Model.Movie.IsAvailable ? "Yes" : "No")
+</p>
+
+@if (TempData["Error"] != null)
+{
+    <p class="text-danger">@TempData["Error"]</p>
+}
+
+@if (TempData["Success"] != null)
+{
+    <p class="text-success">@TempData["Success"]</p>
+}
+
+@if (Model.Movie.IsAvailable)
+{
+    <form asp-action="Rent" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+            name="movieId"
+            value="@Model.Movie.Id" />
+
+        <label>Select Customer</label>
+
+        <select name="customerId" class="form-control">
+            @foreach (var customer in Model.Customers)
+            {
+                <option value="@customer.Id">
+                    @customer.Name
+                </option>
+            }
+        </select>
+
+        <button type="submit" class="btn btn-primary">
+            Louer
+        </button>
+    </form>
+    
+        <hr />
+
+        <h2>Customer Reviews</h2>
+
+        <p>
+            Average Rating:
+            @Model.AverageRating.ToString("0.00") / 5
+        </p>
+
+        @if (Model.Reviews.Any())
+        {
+            foreach (var review in Model.Reviews)
+            {
+                <div>
+                    <h4>@review.Rating / 5</h4>
+                    <p>@review.Comment</p>
+
+                    <p>Tags: @string.Join(", ", review.Tags)</p>
+                    <p>Language: @review.Language</p>
+
+                    @if (review.Spoiler)
+                    {
+                        <p class="text-danger">Contains spoilers!</p>
+                    }
+                </div>
+                <hr />
+                    }
+                }
+        else
+        {
+            <p>No reviews yet.</p>
+        }
+
+        <h3>Donner un avis</h3>
+
+        <form asp-action="AddReview" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="movieId"
+                value="@Model.Movie.Id" />
+
+            <div class="mb-3">
+                <label>Rating (1-5)</label>
+                <input type="number" name="rating"
+                    min="1" max="5" required
+                    class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label>Comment</label>
+                <textarea name="comment"
+                        required class="form-control"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>Tags (separated by commas)</label>
+                <input type="text" name="tags"
+                    class="form-control"
+                    placeholder="Action, Amazing, Sci-Fi" />
+            </div>
+
+            <div class="mb-3">
+                <label>Language</label>
+                <select name="language" class="form-control">
+                    <option value="fr">French</option>
+                    <option value="en">English</option>
+                    <option value="ar">Arabic</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label>
+                    <input type="checkbox" name="spoiler" value="true" />
+                    Contains spoilers
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Submit Review
+            </button>
+        </form>
+
+}
+else
+{
+    <p class="text-danger">Ce film est déjà loué.</p>
+}
