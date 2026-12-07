@@ -4,6 +4,7 @@ using DotnetTP.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using TP4_Dotnet.Repositories;
 
 namespace DotnetTP.Controllers
 {
@@ -12,13 +13,22 @@ namespace DotnetTP.Controllers
         private readonly ApplicationDbContext _db;
         private readonly RentalDbContext _rentalDb;
         private readonly RentalService _rentalService;
-        private readonly ReviewService _reviewService;
-        public MovieController(ApplicationDbContext db, RentalDbContext rentalDb, RentalService rentalService, ReviewService reviewService)
+        private readonly IReviewRepository _reviews;
+        private readonly IGenericRepository<Movie> _movieRepo;
+        public MovieController(ApplicationDbContext db, RentalDbContext rentalDb, RentalService rentalService, IReviewRepository reviews,
+        IGenericRepository<Movie> movieRepo)
         {
             _db = db;
             _rentalDb = rentalDb;
             _rentalService = rentalService;
-            _reviewService = reviewService;
+            _reviews = reviews;
+            _movieRepo = movieRepo;
+        }
+        [HttpGet]
+        public async Task<IActionResult> Test()
+        {
+            var movies = await _movieRepo.GetAllAsync();
+            return Ok(movies);
         }
         public IActionResult Index()
         {
@@ -73,17 +83,15 @@ namespace DotnetTP.Controllers
                 .AsNoTracking()
                 .ToListAsync();
 
-            var reviews = await _reviewService
-                .GetReviewsByMovieIdAsync(id);
+            var reviews = await _reviews.GetByMovieIdAsync(id);
 
-            var averageRating = await _reviewService
-                .GetAverageRatingAsync(id);
+            var averageRating = await _reviews.GetAverageRatingAsync(id);
 
             var model = new MovieDetailsViewModel
             {
                 Movie = movie,
                 Customers = customers,
-                Reviews = reviews,
+                Reviews = reviews.ToList(),
                 AverageRating = averageRating
             };
 
@@ -211,7 +219,7 @@ namespace DotnetTP.Controllers
                     Language = string.IsNullOrWhiteSpace(language) ? "fr" : language
                 };
 
-                await _reviewService.AddReviewAsync(review);
+                await _reviews.AddAsync(review);
 
                 return RedirectToAction(nameof(Details), new { id = movieId });
             }
