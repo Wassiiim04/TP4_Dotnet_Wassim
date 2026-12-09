@@ -4,24 +4,23 @@ using System.Linq;
 using System.Threading.Tasks;
 using DotnetTP.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using TP4_Dotnet.Services.Interfaces;
 
 namespace DotnetTP.Controllers
 {
     public class GenreController : Controller
     {
-        private readonly ApplicationDbContext _db;
-        public GenreController(ApplicationDbContext db) => _db = db;
+        private readonly IGenreService _genres;
+        public GenreController(IGenreService genres) => _genres = genres;
         public async Task<IActionResult> Index()
-        => View(await _db.Genres.AsNoTracking().ToListAsync());
+        => View(await _genres.GetAllAsync());
         public IActionResult Create() => View();
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Name")] Genre genre)
         {
         if (!ModelState.IsValid) return View(genre);
-        _db.Genres.Add(genre);
-        await _db.SaveChangesAsync();
+        await _genres.CreateAsync(genre);
         return RedirectToAction(nameof(Index));
 
         }

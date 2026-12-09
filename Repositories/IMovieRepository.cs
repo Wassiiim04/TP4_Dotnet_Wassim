@@ -10,5 +10,7 @@ namespace TP4_Dotnet.Repositories
     {
         Task<IReadOnlyList<Movie>> GetByGenreAsync(int genreId);
         Task<IReadOnlyList<Movie>> GetAvailableAsync();
+        Task<bool> TryMarkUnavailableAsync(int movieId);
+        Task MarkAvailableAsync(int movieId);
     }
 }

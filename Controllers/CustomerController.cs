@@ -1,39 +1,32 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using DotnetTP.Models;
+using TP4_Dotnet.Services.Interfaces;
 
 namespace DotnetTP.Controllers
 {
     public class CustomerController : Controller
     {
-        private readonly RentalDbContext _db;
+        private readonly ICustomerService _customersService;
 
-        public CustomerController(RentalDbContext db)
-        {
-            _db = db;
-        }
+        public CustomerController(ICustomerService customersService) => _customersService = customersService;
 
         public async Task<IActionResult> Index()
         {
-            var customers = await _db.Customers
-                .AsNoTracking()
-                .Include(c => c.MembershipType)
-                .OrderBy(c => c.Name)
-                .ToListAsync();
+            var customers = await _customersService.GetAllWithMembershipAsync();
 
             return View(customers);
         }
 
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            LoadMemberships();
+            await LoadMembershipsAsync();
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(Customer c)
+        public async Task<IActionResult> Create(Customer c)
         {
             if (!ModelState.IsValid)
             {
@@ -41,20 +34,18 @@ namespace DotnetTP.Controllers
                     .SelectMany(v => v.Errors)
                     .Select(e => e.ErrorMessage)
                     .ToList();
-                LoadMemberships();
+                await LoadMembershipsAsync();
                 return View(c);
             }
 
-            _db.Customers.Add(c);
-            _db.SaveChanges();
+            await _customersService.CreateAsync(c);
 
             return RedirectToAction(nameof(Index));
         }
 
-        private void LoadMemberships()
+        private async Task LoadMembershipsAsync()
         {
-            ViewBag.Memberships = _db.MembershipTypes
-                .AsNoTracking()
+            ViewBag.Memberships = (await _customersService.GetMembershipTypesAsync())
                 .Select(m => new SelectListItem
                 {
                     Text = m.Name,
