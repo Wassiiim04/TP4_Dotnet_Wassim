@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using DotnetTP.Models;
+using Microsoft.AspNetCore.Authorization;
 using TP4_Dotnet.Services.Interfaces;
 
 namespace DotnetTP.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class CustomerController : Controller
     {
         private readonly ICustomerService _customersService;

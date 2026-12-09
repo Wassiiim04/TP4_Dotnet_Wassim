@@ -20,12 +20,32 @@ namespace TP4_Dotnet.Repositories
             await _set.AsNoTracking().Include(m => m.Genre)
                     .Where(m => m.IsAvailable).ToListAsync();
 
-        public async Task<bool> TryMarkUnavailableAsync(int movieId) =>
-            await _set.Where(m => m.Id == movieId && m.IsAvailable)
-                .ExecuteUpdateAsync(update => update.SetProperty(m => m.IsAvailable, false)) > 0;
+        public async Task<bool> TryMarkUnavailableAsync(int movieId)
+        {
+            var movie = await _set.SingleOrDefaultAsync(m => m.Id == movieId && m.IsAvailable);
+            if (movie is null)
+                return false;
 
-        public async Task MarkAvailableAsync(int movieId) =>
-            await _set.Where(m => m.Id == movieId)
-                .ExecuteUpdateAsync(update => update.SetProperty(m => m.IsAvailable, true));
+            movie.IsAvailable = false;
+            try
+            {
+                await _ctx.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+            }
+        }
+
+        public async Task MarkAvailableAsync(int movieId)
+        {
+            var movie = await _set.SingleOrDefaultAsync(m => m.Id == movieId);
+            if (movie is null)
+                return;
+
+            movie.IsAvailable = true;
+            await _ctx.SaveChangesAsync();
+        }
     }
 }

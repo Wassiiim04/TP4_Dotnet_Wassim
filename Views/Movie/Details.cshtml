@@ -21,28 +21,18 @@
 
 @if (Model.Movie.IsAvailable)
 {
-    <form asp-action="Rent" method="post">
-        @Html.AntiForgeryToken()
-
-        <input type="hidden"
-            name="movieId"
-            value="@Model.Movie.Id" />
-
-        <label>Select Customer</label>
-
-        <select name="customerId" class="form-control">
-            @foreach (var customer in Model.Customers)
-            {
-                <option value="@customer.Id">
-                    @customer.Name
-                </option>
-            }
-        </select>
-
-        <button type="submit" class="btn btn-primary">
-            Louer
-        </button>
-    </form>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form asp-controller="Rental" asp-action="Louer" asp-route-movieId="@Model.Movie.Id" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-primary">Louer</button>
+        </form>
+    }
+    else
+    {
+        <a asp-area="Identity" asp-page="/Account/Login"
+           asp-route-returnUrl="@Url.Action("Details", "Movie", new { id = Model.Movie.Id })">Sign in to rent</a>
+    }
     
         <hr />
 

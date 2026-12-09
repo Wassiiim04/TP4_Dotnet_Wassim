@@ -1,6 +1,6 @@
 using DotnetTP.Models;
-using DotnetTP.Services;
 using DotnetTP.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using TP4_Dotnet.Services.Interfaces;
@@ -10,23 +10,24 @@ namespace DotnetTP.Controllers
     public class MovieController : Controller
     {
         private readonly IMovieService _movieService;
-        private readonly RentalService _rentalService;
-        public MovieController(IMovieService movieService, RentalService rentalService)
+        public MovieController(IMovieService movieService)
         {
             _movieService = movieService;
-            _rentalService = rentalService;
         }
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> Test(int genreId = 8)
         {
             var movies = await _movieService.GetAvailableByGenreAsync(genreId, null, 1, 50);
             return Content(string.Join("\n", movies.Items.Select(m => $"{m.Name} - {m.Genre?.Name}")));
         }
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             var movies = await _movieService.GetCatalogAsync();
             return View(movies);
         }
+        [AllowAnonymous]
         public async Task<IActionResult> TestService(
             [FromServices] IMovieService svc,
             [FromServices] IRentalService rentalSvc,
@@ -57,6 +58,7 @@ namespace DotnetTP.Controllers
                 $"11. never rented: {neverRented.Count}\n12. average rentals/customer: {averageRentals:F2}\n" +
                 $"rental history for customer 1: {rentalHistory.Count}");
         }
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int id)
         {
             var movie = await _movieService.GetMovieAsync(id);
@@ -70,6 +72,7 @@ namespace DotnetTP.Controllers
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int id, Movie movie)
         {
             if (id != movie.Id)
@@ -86,6 +89,7 @@ namespace DotnetTP.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
             var model = await _movieService.GetMovieDetailsAsync(id);
@@ -94,19 +98,7 @@ namespace DotnetTP.Controllers
 
             return View(model);
         }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Rent(int movieId, int customerId)
-        {
-            var result = await _rentalService.RentMovie(movieId, customerId);
-
-            if (!result.Success)
-                TempData["Error"] = result.Message;
-            else
-                TempData["Success"] = result.Message;
-
-            return RedirectToAction(nameof(Details), new { id = movieId });
-        }
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -121,6 +113,7 @@ namespace DotnetTP.Controllers
         }
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             await _movieService.DeleteMovieAsync(id);
@@ -151,6 +144,7 @@ namespace DotnetTP.Controllers
             }
             return View(customer);
         }
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create() => await CreateViewAsync();
 
         private async Task<IActionResult> CreateViewAsync()
@@ -161,6 +155,7 @@ namespace DotnetTP.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(Movie movie)
             {
                 if (!ModelState.IsValid)
@@ -176,6 +171,7 @@ namespace DotnetTP.Controllers
             }
             [HttpPost]
             [ValidateAntiForgeryToken]
+            [Authorize]
             public async Task<IActionResult> AddReview(
                 int movieId,
                 int rating,

@@ -122,7 +122,7 @@ namespace DotnetTP.Services
                 .Where(r => r.CustomerId == customerId)
                 .OrderByDescending(r => r.RentedAt)
                 .Take(count)
-                .Select(r => new { r.MovieId, r.RentedAt })
+                .Select(r => new { r.Id, r.MovieId, r.RentedAt })
                 .ToListAsync();
 
             var movieIds = rentals.Select(r => r.MovieId).Distinct().ToList();
@@ -132,7 +132,7 @@ namespace DotnetTP.Services
 
             return rentals
                 .Where(r => titles.ContainsKey(r.MovieId))
-                .Select(r => new RentalHistoryItemVm(titles[r.MovieId], r.RentedAt))
+                .Select(r => new RentalHistoryItemVm(r.Id, r.MovieId, titles[r.MovieId], r.RentedAt))
                 .ToList();
         }
 
@@ -202,14 +202,12 @@ namespace DotnetTP.Services
             if (movie is null)
                 return null;
 
-            var customers = await _customers.GetAllAsync();
             var reviews = await _reviews.GetByMovieIdAsync(id);
             var averageRating = await _reviews.GetAverageRatingAsync(id);
 
             return new MovieDetailsViewModel
             {
                 Movie = movie,
-                Customers = customers.ToList(),
                 Reviews = reviews.ToList(),
                 AverageRating = averageRating
             };

@@ -31,4 +31,38 @@ public sealed class CustomerService : ICustomerService
         await _customers.AddAsync(customer);
         await _unitOfWork.SaveRentalAsync();
     }
+
+    public async Task<Customer> CreateForIdentityAsync(string name, string email)
+    {
+        var standardMembership = await _membershipTypes.Query().AsNoTracking()
+            .Where(type => type.Name == "Standard")
+            .Select(type => (int?)type.Id)
+            .FirstOrDefaultAsync();
+        var membershipTypeId = standardMembership
+            ?? await _membershipTypes.Query().AsNoTracking()
+                .OrderBy(type => type.Id)
+                .Select(type => type.Id)
+                .FirstAsync();
+
+        var customer = new Customer
+        {
+            Name = name,
+            Email = email,
+            MembershipTypeId = membershipTypeId
+        };
+
+        await _customers.AddAsync(customer);
+        await _unitOfWork.SaveRentalAsync();
+        return customer;
+    }
+
+    public async Task DeleteAsync(int customerId)
+    {
+        var customer = await _customers.GetByIdAsync(customerId);
+        if (customer is null)
+            return;
+
+        _customers.Remove(customer);
+        await _unitOfWork.SaveRentalAsync();
+    }
 }

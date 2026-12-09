@@ -15,7 +15,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126192023_SeedCatalog";
+    public override string LastMigrationId => "20261209195935_AddMovieRowVersion";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -79,6 +79,12 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
+                b.Property<byte[]>("RowVersion")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
                 b.HasKey("Id");
 
                 b.HasIndex("GenreId");
@@ -91,21 +97,24 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                         Id = 1,
                         GenreId = 8,
                         IsAvailable = true,
-                        Name = "Inception"
+                        Name = "Inception",
+                        RowVersion = new byte[0]
                     },
                     new
                     {
                         Id = 2,
                         GenreId = 6,
                         IsAvailable = true,
-                        Name = "Gladiator"
+                        Name = "Gladiator",
+                        RowVersion = new byte[0]
                     },
                     new
                     {
                         Id = 3,
                         GenreId = 8,
                         IsAvailable = true,
-                        Name = "Interstellar"
+                        Name = "Interstellar",
+                        RowVersion = new byte[0]
                     });
             });
 

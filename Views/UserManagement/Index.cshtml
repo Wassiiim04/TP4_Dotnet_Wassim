@@ -1,0 +1,14 @@
+@model IReadOnlyList<DotnetTP.ViewModels.UserSummaryVm>
+
+<h1>Users</h1>
+<table class="table">
+    <thead>
+        <tr><th>Email</th><th>City</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var user in Model)
+    {
+        <tr><td>@user.Email</td><td>@user.City</td></tr>
+    }
+    </tbody>
+</table>

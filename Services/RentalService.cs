@@ -32,7 +32,7 @@ namespace DotnetTP.Services
             var rentalRows = await _rentals.Query().AsNoTracking()
                 .Where(r => r.CustomerId == customerId)
                 .OrderByDescending(r => r.RentedAt)
-                .Select(r => new { r.MovieId, r.RentedAt })
+                .Select(r => new { r.Id, r.MovieId, r.RentedAt })
                 .ToListAsync();
 
             var movieIds = rentalRows.Select(r => r.MovieId).Distinct().ToList();
@@ -42,8 +42,27 @@ namespace DotnetTP.Services
 
             return rentalRows
                 .Where(r => movieTitles.ContainsKey(r.MovieId))
-                .Select(r => new RentalHistoryItemVm(movieTitles[r.MovieId], r.RentedAt))
+                .Select(r => new RentalHistoryItemVm(r.Id, r.MovieId, movieTitles[r.MovieId], r.RentedAt))
                 .ToList();
+        }
+
+        public async Task<RentalHistoryItemVm?> GetRentalDetailsAsync(int rentalId, int customerId)
+        {
+            var rental = await _rentals.Query().AsNoTracking()
+                .Where(item => item.Id == rentalId && item.CustomerId == customerId)
+                .Select(item => new { item.Id, item.MovieId, item.RentedAt })
+                .FirstOrDefaultAsync();
+            if (rental is null)
+                return null;
+
+            var title = await _movies.Query().AsNoTracking()
+                .Where(movie => movie.Id == rental.MovieId)
+                .Select(movie => movie.Name)
+                .FirstOrDefaultAsync();
+            if (title is null)
+                return null;
+
+            return new RentalHistoryItemVm(rental.Id, rental.MovieId, title, rental.RentedAt);
         }
 
         public async Task<(bool Success, string Message)> RentMovie(
